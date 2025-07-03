@@ -1,0 +1,26 @@
+# Build
+build/
+cmake-build-*/
+*.o
+*.a
+*.so
+*.dylib
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Data
+data/
+*.db
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/
