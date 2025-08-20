@@ -836,3 +836,4 @@ bool WriteAheadLog::readRecord(LogRecord& record) {
 }
 
 } // namespace minidb
+// flush: ensure fsync on group commit boundary
