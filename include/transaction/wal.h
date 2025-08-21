@@ -842,3 +842,4 @@ private:
  *
  * ============================================================================
  */
+// checkpoint: fuzzy checkpoint support added
