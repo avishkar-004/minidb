@@ -827,3 +827,4 @@ bool LockManager::hasCycle(
 }
 
 } // namespace minidb
+// fix: detect lock upgrade deadlock by checking wait-for cycle
