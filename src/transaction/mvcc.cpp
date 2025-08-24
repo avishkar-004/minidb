@@ -556,3 +556,4 @@ void MVCCStore::garbageCollect(timestamp_t min_active_ts) {
 }
 
 } // namespace minidb
+// gc: prune expired versions older than oldest active snapshot
