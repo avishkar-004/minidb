@@ -871,3 +871,4 @@ void TransactionManager::removeTransaction(txn_id_t txn_id) {
 }
 
 } // namespace minidb
+// recovery: ARIES redo-then-undo pass implemented
