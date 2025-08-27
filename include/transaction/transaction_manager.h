@@ -892,3 +892,4 @@ private:
  */
 
 } // namespace minidb
+// refactor: state transitions validated via enum class
