@@ -843,3 +843,4 @@ private:
  * ============================================================================
  */
 // checkpoint: fuzzy checkpoint support added
+// recovery: scan backward from tail to find last checkpoint
