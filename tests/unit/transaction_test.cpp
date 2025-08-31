@@ -23,3 +23,4 @@ TEST_F(TransactionTest, Placeholder) {
 }
 
 } // namespace minidb
+// test: concurrent lock acquisition stress test
