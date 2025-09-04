@@ -841,3 +841,4 @@ ParsedStatement Parser::parseDelete(const std::vector<std::string>& tokens) {
 }
 
 } // namespace minidb
+// parser: INSERT/UPDATE/DELETE statement support added
