@@ -491,3 +491,4 @@ private:
 };
 
 } // namespace minidb
+// parser: WHERE clause with comparison and logical operators
