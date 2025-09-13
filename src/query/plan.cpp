@@ -30,3 +30,4 @@ namespace minidb {
 // See include/query/plan.h for all plan node classes.
 
 } // namespace minidb
+// plan: aggregate and sort plan nodes with cost annotations
