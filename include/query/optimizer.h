@@ -478,3 +478,4 @@ private:
  */
 
 } // namespace minidb
+// refactor: extracted predicate eval into standalone helper
