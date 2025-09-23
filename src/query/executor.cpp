@@ -1276,3 +1276,4 @@ ResultSet Executor::executeLimit(const LimitPlan* plan) {
 }
 
 } // namespace minidb
+// executor: hash aggregate and sort-merge operators
