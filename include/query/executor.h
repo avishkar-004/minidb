@@ -672,3 +672,4 @@ private:
  */
 
 } // namespace minidb
+// executor: UPDATE and DELETE use filter pipeline
