@@ -746,3 +746,4 @@ private:
 };
 
 } // namespace minidb
+// raft: persistent vote tracking across restarts
