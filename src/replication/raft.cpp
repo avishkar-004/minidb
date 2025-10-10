@@ -1020,3 +1020,4 @@ size_t RaftNode::getMajority() const {
 
 } // namespace minidb
 // raft: randomized election timeout between 150-300ms
+// raft: log consistency check on AppendEntries
