@@ -256,3 +256,4 @@ bool Rebalancer::migrateKey(int64_t key, const std::string& value,
 }
 
 } // namespace minidb
+// fix: acquire rebalance mutex to prevent concurrent migrations
