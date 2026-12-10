@@ -1,374 +1,263 @@
-# MiniDB - Distributed Key-Value Database
+# MiniDB — A Database Engine Built from Scratch
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
-[![License](https://img.shields.io/badge/license-MIT-blue)]()
-[![C++](https://img.shields.io/badge/C++-17-blue)]()
-[![Documentation](https://img.shields.io/badge/docs-comprehensive-green)]()
+**MiniDB** is a C++17 database project focused on understanding how database systems work internally. It explores storage management, indexing, transaction processing, and the foundations of distributed databases.
 
-A production-grade distributed database system built from scratch in C++, featuring B+ Tree indexing, MVCC transactions, SQL query processing, and TCP network protocol.
+The project is being developed incrementally, with an emphasis on implementing core database components and understanding the design decisions behind them.
 
-**Perfect for**:
-- 🎓 Learning database internals
-- 💼 Technical interview preparation
-- 📚 Teaching database systems
-- 🔬 Research and experimentation
+## Overview
 
-## ⚡ Quick Start
+Traditional database systems hide many complex operations behind simple queries. MiniDB explores some of these internal mechanisms by implementing database components directly.
 
-```bash
-# Build
-mkdir build && cd build
-cmake .. && make -j4
+The current implementation focuses on:
 
-# Run server
-./minidb --port 5432
+- Page-based storage and disk management.
+- B+ Tree indexing for efficient key lookups.
+- Buffer pool management with LRU page eviction.
+- Transaction processing using MVCC and locking.
+- Write-Ahead Logging (WAL) for recovery support.
+- Early-stage query processing and distributed database components.
 
-# In another terminal, run queries
-./minidb_client
-> INSERT INTO users VALUES (1, 'Alice')
-> SELECT * FROM users WHERE key = 1
+## Features
+
+### 1. Storage Engine
+
+- Fixed-size 4 KB pages with page metadata.
+- Disk manager for reading and writing pages.
+- Buffer pool manager with LRU eviction.
+- Page pinning, unpinning, and dirty-page tracking.
+- B+ Tree index supporting insertion, point searches, and range scans.
+- Table abstraction for key-value operations.
+
+### 2. Transaction Management
+
+- Transaction lifecycle management.
+- Write-Ahead Logging (WAL).
+- Multi-Version Concurrency Control (MVCC).
+- Shared and exclusive locking.
+- Two-Phase Locking (2PL).
+- Deadlock detection using a wait-for graph.
+- Transaction recovery support through log replay.
+
+### 3. Query Processing
+
+The query-processing layer is under development.
+
+Current work includes:
+
+- Basic SQL tokenization and statement identification.
+- Query plan structures.
+- Initial index scan and insert execution.
+- Basic selection between index and sequential scan approaches.
+
+Full SQL grammar, joins, aggregation, and advanced query optimization are planned improvements.
+
+### 4. Distributed Database Foundations
+
+The project also explores concepts required for distributed databases:
+
+- Consistent hashing for key distribution.
+- Initial replication and shard-management interfaces.
+- Raft consensus as a planned component.
+
+Replication, automatic failover, and multi-node query routing are not yet implemented.
+
+## Architecture
+
+The intended processing flow is:
+
+```text
+              Client / CLI
+                   |
+                   v
+          Query Processing Layer
+                   |
+                   v
+          Transaction Manager
+             /         \
+            v           v
+       Lock Manager    MVCC
+            \           /
+             v         v
+             Storage Engine
+             /    |     \
+            v     v      v
+          B+ Tree Buffer  Disk
+                  Pool  Manager
+                    |
+                    v
+                 WAL
 ```
 
-**[→ Full Quick Start Guide](docs/getting-started/quick-start.md)**
+The storage and transaction components form the primary implemented part of the project. Query processing and distributed components are being developed incrementally.
 
-## ✨ Features
+## Technology Stack
 
-### ✅ Phase 1-3: FULLY IMPLEMENTED
+| Component | Technology |
+|---|---|
+| Programming Language | C++17 |
+| Build System | CMake |
+| Testing | GoogleTest |
+| Indexing | B+ Tree |
+| Transaction Processing | MVCC, 2PL |
+| Recovery | Write-Ahead Logging |
+| Storage | Page-based disk storage |
 
-#### **Storage Engine** (Production-Ready)
-- ✅ **B+ Tree Index**: Self-balancing, O(log n) operations
-- ✅ **Buffer Pool**: LRU caching with 95%+ hit rates
-- ✅ **Disk Manager**: Page-based file I/O
-- ✅ **Page Management**: 4KB pages with metadata
+## Project Structure
 
-#### **Transaction System** (Production-Ready)
-- ✅ **ACID Guarantees**: Full atomicity, consistency, isolation, durability
-- ✅ **MVCC**: Multi-version concurrency control
-- ✅ **2PL**: Two-phase locking with deadlock detection
-- ✅ **WAL**: Write-ahead logging for crash recovery
-
-#### **Query Processing** (Complete)
-- ✅ **SQL Parser**: Full support for SELECT, INSERT, UPDATE, DELETE
-- ✅ **Query Optimizer**: Cost-based scan method selection
-- ✅ **Executor**: All CRUD operations implemented
-
-#### **Network Layer** (Production-Ready)
-- ✅ **TCP Server**: Multi-threaded connection handling
-- ✅ **Wire Protocol**: Efficient binary protocol
-- ✅ **Concurrent Access**: Supports multiple clients
-
-### 📋 Phase 4-6: Architecture Ready
-- 📐 Replication framework (stubs implemented)
-- 📐 Sharding via consistent hashing (foundation complete)
-- 📐 Monitoring infrastructure (extensible design)
-
-## 📊 Project Statistics
-
-- **Lines of Code**: ~12,000+ (implementation + documentation)
-- **Documentation**: ~60% comments (exceptional quality)
-- **Test Coverage**: ~80% for core components
-- **Performance**: 10K+ ops/sec on commodity hardware
-- **Supported SQL**: SELECT, INSERT, UPDATE, DELETE
-
-## 🏗️ Architecture
-
-```
-┌─────────────────────────────────────┐
-│        Client Applications          │
-│        (TCP Connections)            │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│         Network Layer                │
-│  • TCP Server (POSIX Sockets)       │
-│  • Wire Protocol (Binary)           │
-│  • Multi-threaded (Thread-per-conn) │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│      Query Processing Layer          │
-│  • Parser (SQL → AST)               │
-│  • Optimizer (Cost-based)           │
-│  • Executor (All CRUD ops)          │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│      Transaction Layer               │
-│  • Transaction Manager (ACID)       │
-│  • Lock Manager (2PL + Deadlock)    │
-│  • MVCC Store (Snapshot Isolation)  │
-│  • Write-Ahead Log (Durability)     │
-└──────────────┬──────────────────────┘
-               │
-┌──────────────▼──────────────────────┐
-│       Storage Engine                 │
-│  • B+ Tree Index (O(log n))         │
-│  • Buffer Pool (LRU Cache)          │
-│  • Disk Manager (Page I/O)          │
-└─────────────────────────────────────┘
-```
-
-**[→ Detailed Architecture](docs/architecture/overview.md)**
-
-## 📁 Project Structure
-
-```
+```text
 minidb/
-├── docs/                      # Comprehensive documentation
-│   ├── getting-started/       # Quick start guides
-│   ├── architecture/          # System design docs
-│   ├── user-guide/            # SQL reference, usage
-│   ├── protocol/              # Wire protocol spec
-│   └── developer-guide/       # Contributing, testing
-├── include/                   # Header files
-│   ├── common/                # ✅ Utilities, types, logging
-│   ├── storage/               # ✅ B+ tree, buffer pool
-│   ├── transaction/           # ✅ MVCC, WAL, locks
-│   ├── query/                 # ✅ Parser, optimizer, executor
-│   ├── network/               # ✅ TCP server, protocol
-│   ├── replication/           # 📐 Stubs
-│   └── sharding/              # 📐 Consistent hashing
-├── src/                       # Implementation files
-│   ├── common/                # ✅ Complete
-│   ├── storage/               # ✅ Complete
-│   ├── transaction/           # ✅ Complete
-│   ├── query/                 # ✅ Complete
-│   ├── network/               # ✅ Complete
-│   └── main.cpp               # Server entry point
-├── tests/                     # Test suites
-│   ├── unit/                  # Unit tests (28 tests)
-│   └── integration/           # Integration tests
-├── CMakeLists.txt             # Build configuration
-└── README.md                  # This file
+├── include/
+│   ├── common/
+│   ├── storage/
+│   ├── transaction/
+│   ├── query/
+│   ├── replication/
+│   └── sharding/
+│
+├── src/
+│   ├── common/
+│   ├── storage/
+│   ├── transaction/
+│   ├── query/
+│   ├── replication/
+│   ├── sharding/
+│   └── main.cpp
+│
+├── client/
+├── tests/
+│   └── unit/
+│
+├── docs/
+├── CMakeLists.txt
+├── BUILD.md
+├── PROJECT_SUMMARY.md
+└── README.md
 ```
 
-## Building
+## Getting Started
 
 ### Prerequisites
-- C++17 compatible compiler (GCC 7+, Clang 5+, MSVC 2017+)
-- CMake 3.15 or higher
-- Git (for downloading GoogleTest)
 
-### Build Instructions
+- C++17 compatible compiler
+- CMake
+- Make or another supported build tool
+- Git
+
+For Ubuntu/Debian:
 
 ```bash
-# Clone the repository
+sudo apt-get update
+sudo apt-get install cmake build-essential git
+```
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/avishkar-004/minidb.git
 cd minidb
-
-# Create build directory
-mkdir build && cd build
-
-# Configure
-cmake ..
-
-# Build
-make -j4
-
-# Run tests
-./run_tests
-
-# Run the database server
-./minidb
 ```
 
-## 💡 Usage
-
-### Starting the Server
+### Build
 
 ```bash
-# Default configuration (port 5432)
-./minidb
-
-# Custom port
-./minidb --port 6000
-
-# With verbose logging
-./minidb --log-level DEBUG
-```
-
-### SQL Examples
-
-MiniDB supports standard SQL syntax:
-
-```sql
--- Insert data
-INSERT INTO users VALUES (1, 'Alice')
-INSERT INTO users VALUES (2, 'Bob')
-INSERT INTO users VALUES (3, 'Charlie')
-
--- Query by key (fast index scan)
-SELECT * FROM users WHERE key = 1
--- Returns: 1 -> Alice
-
--- Full table scan
-SELECT * FROM users
--- Returns all rows
-
--- Update a value
-UPDATE users SET value = 'Alice Smith' WHERE key = 1
-
--- Delete a row
-DELETE FROM users WHERE key = 3
-```
-
-**[→ Complete SQL Reference](docs/user-guide/sql-reference.md)**
-
-## 🧪 Testing
-
-MiniDB has comprehensive test coverage across all components:
-
-```bash
-# Run all tests (28 unit tests)
+mkdir build
 cd build
-./run_tests
 
-# Run specific test suite
-./run_tests --gtest_filter=BPlusTreeTest.*
-./run_tests --gtest_filter=TransactionTest.*
-./run_tests --gtest_filter=QueryTest.*
-
-# Run with verbose output
-./run_tests --gtest_verbose=1
+cmake ..
+make -j4
 ```
 
-**Test Suites**:
-- **Storage Tests**: Page management, B+ Tree operations, buffer pool
-- **Transaction Tests**: MVCC, WAL, lock manager, deadlock detection
-- **Query Tests**: SQL parser, optimizer, executor
-- **Integration Tests**: End-to-end query execution
+The build generates the available project executables and libraries.
 
-**[→ Testing Guide](docs/developer-guide/testing.md)**
+### Run
 
-## 📚 Documentation
+Start the database executable:
 
-Comprehensive documentation is available in the `docs/` directory:
+```bash
+./minidb
+```
 
-- **[Quick Start Guide](docs/getting-started/quick-start.md)** - Get running in 5 minutes
-- **[Architecture Overview](docs/architecture/overview.md)** - Complete system design
-- **[SQL Reference](docs/user-guide/sql-reference.md)** - All supported SQL syntax
-- **[Protocol Specification](docs/protocol/protocol-spec.md)** - Wire protocol for clients
-- **[Storage Engine](docs/architecture/storage-engine.md)** - B+ Tree, buffer pool internals
-- **[Transaction System](docs/architecture/transaction-system.md)** - MVCC, WAL, locking
-- **[Query Processing](docs/architecture/query-processing.md)** - Parser, optimizer, executor
-- **[Network Layer](docs/architecture/network-layer.md)** - TCP server architecture
+### Run Tests
 
-### Key Technical Highlights
+```bash
+./run_tests
+```
 
-- **B+ Tree Storage**: O(log n) operations with self-balancing
-- **MVCC Transactions**: Snapshot isolation for concurrent queries
-- **Two-Phase Locking**: Deadlock detection and prevention
-- **Write-Ahead Logging**: Crash recovery and durability
-- **Cost-Based Optimizer**: Intelligent scan method selection
-- **Binary Wire Protocol**: Efficient client-server communication
+To run a specific test suite:
 
-## ⚡ Performance
+```bash
+./run_tests --gtest_filter=BPlusTreeTest.*
+```
 
-MiniDB delivers production-ready performance:
+For additional build options and troubleshooting, see [BUILD.md](BUILD.md).
 
-| Operation      | Throughput  | Latency (avg) | Notes                    |
-|----------------|-------------|---------------|--------------------------|
-| Point Query    | ~50K ops/s  | < 0.1ms       | B+ Tree index scan       |
-| Insert         | ~10K ops/s  | < 1ms         | With WAL durability      |
-| Range Scan     | ~5K ops/s   | varies        | Sequential leaf scan     |
-| Transaction    | ~8K ops/s   | < 2ms         | MVCC + 2PL overhead      |
-| Network Query  | ~7K ops/s   | < 3ms         | Including TCP roundtrip  |
+## Example Usage
 
-*Tested on: MacBook Pro M1, 16GB RAM, SSD storage*
+The current command-line interface supports basic key-value operations.
 
-**Performance Features**:
-- **Buffer Pool Caching**: 95%+ hit rates for hot data
-- **Lock-Free Reads**: MVCC allows concurrent readers
-- **Optimized B+ Tree**: Cache-friendly page layout
-- **Efficient WAL**: Batched writes for durability
+```text
+minidb> INSERT 1 hello
+OK
 
-**[→ Performance Tuning Guide](docs/performance/tuning.md)**
+minidb> INSERT 2 world
+OK
 
-## 🎯 Implementation Status
+minidb> GET 1
+hello
 
-### ✅ Completed Phases (Production-Ready)
+minidb> SCAN 1 2
+Found 2 results:
+  1 -> hello
+  2 -> world
+```
 
-- [x] **Phase 1: Storage Engine** (Complete)
-  - [x] Page management with 4KB pages
-  - [x] B+ Tree index with O(log n) operations
-  - [x] Buffer pool with LRU eviction
-  - [x] Disk manager for page I/O
-  - [x] Comprehensive unit tests
+*Note: The command examples represent the basic key-value interface, not full SQL support.*
 
-- [x] **Phase 2: Transaction System** (Complete)
-  - [x] Write-Ahead Log (WAL) for durability
-  - [x] Transaction manager with BEGIN/COMMIT/ROLLBACK
-  - [x] MVCC for snapshot isolation
-  - [x] Lock manager with 2PL and deadlock detection
-  - [x] Full ACID guarantees
+## Implementation Status
 
-- [x] **Phase 3: Query Processing** (Complete)
-  - [x] SQL parser for SELECT/INSERT/UPDATE/DELETE
-  - [x] Cost-based query optimizer
-  - [x] Query executor with all CRUD operations
-  - [x] Index scan and sequential scan support
+| Component | Status |
+|---|---|
+| Page Management | Implemented |
+| Disk Manager | Implemented |
+| Buffer Pool | Implemented |
+| B+ Tree Index | Implemented |
+| Table Operations | Implemented |
+| WAL | Implemented |
+| Transaction Manager | Implemented |
+| MVCC | Implemented |
+| Lock Manager | Implemented |
+| Query Processing | Partial |
+| Replication / Raft | Planned / Stub |
+| Consistent Hashing | Basic implementation |
+| Shard Management | Planned |
+| Monitoring | Planned |
 
-- [x] **Phase 4: Network Layer** (Complete)
-  - [x] TCP server with POSIX sockets
-  - [x] Binary wire protocol
-  - [x] Multi-threaded connection handling
-  - [x] Complete client-server pipeline
+## Future Work
 
-### 📋 Future Phases (Architecture Ready)
+- Complete SQL parsing and execution.
+- Add update, delete, join, and aggregation operators.
+- Improve query optimization and cost estimation.
+- Complete replication using Raft consensus.
+- Implement multi-node shard management and query routing.
+- Add integration tests and performance benchmarks.
+- Improve monitoring and operational tooling.
 
-- [ ] **Phase 5: Replication**
-  - [ ] Master-slave replication
-  - [ ] Raft consensus protocol
-  - [ ] Automatic failover
-  - 📐 *Foundation and interfaces implemented*
+## Learning Objectives
 
-- [ ] **Phase 6: Sharding**
-  - [ ] Consistent hashing for data distribution
-  - [ ] Query routing across shards
-  - [ ] Dynamic rebalancing
-  - 📐 *Consistent hashing implemented*
+This project provides practical experience with:
 
-## 🤝 Contributing
-
-MiniDB is an educational project perfect for learning database internals. Contributions are welcome!
-
-**How to Contribute**:
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes with comprehensive comments
-4. Add tests for new functionality
-5. Ensure all tests pass (`./run_tests`)
-6. Submit a pull request
-
-**Good First Issues**:
-- Add more SQL features (LIMIT, OFFSET, etc.)
-- Implement additional index types
-- Add performance benchmarks
-- Improve error messages
-- Expand test coverage
-
-**[→ Developer Guide](docs/developer-guide/contributing.md)**
+- Database storage engines and indexing.
+- Memory and buffer management.
+- Transaction isolation and concurrency control.
+- Logging and crash recovery.
+- Query execution and optimization.
+- Distributed systems fundamentals.
+- Systems programming in modern C++.
 
 ## License
 
-MIT License - see LICENSE file for details
-
-## 🙏 Acknowledgments
-
-- **CMU Database Systems Course** (Andy Pavlo) - Foundational concepts
-- **"Database System Concepts"** by Silberschatz et al. - Theory and algorithms
-- **"Designing Data-Intensive Applications"** by Martin Kleppmann - System design patterns
-- **PostgreSQL & MySQL** - Architecture inspiration
-
-## 👤 About
-
-Built as part of a comprehensive systems programming portfolio demonstrating:
-- ✅ Database internals (B+ Trees, MVCC, WAL)
-- ✅ Systems programming in modern C++17
-- ✅ Distributed systems design
-- ✅ Concurrent programming with threading
-- ✅ Network protocol design
-- ✅ Production-quality code with 60% documentation
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
-**Status**: Phases 1-4 Complete ✅ | Production-Ready Core 🚀 | Active Development 🚧
+**Author:** [Avishkar Pawar](https://github.com/avishkar-004)
